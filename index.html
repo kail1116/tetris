@@ -182,7 +182,7 @@
   @keyframes atkPop{0%{opacity:0;transform:scale(.7)}20%{opacity:1;transform:scale(1.15)}35%{transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 
   /* touch controls */
-  .touch{display:none;margin:14px auto 0;max-width:560px;grid-template-columns:repeat(6,1fr);gap:8px}
+  .touch{display:none;margin:14px auto 0;max-width:560px;grid-template-columns:repeat(5,1fr);gap:8px}
   .touch button{background:var(--panel);border:2px solid var(--line);color:var(--ink);border-radius:14px;
     font-size:21px;font-weight:900;padding:12px 0;min-height:56px;touch-action:none;user-select:none;-webkit-user-select:none}
   .touch button:active{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -256,9 +256,8 @@
       <b>操作</b>　方向鍵或 WASD 任選：<br>
       移動：<kbd>←</kbd><kbd>A</kbd> 左　<kbd>→</kbd><kbd>D</kbd> 右　軟降：<kbd>↓</kbd><kbd>S</kbd><br>
       順時針轉：<kbd>↑</kbd><kbd>W</kbd> 或 <kbd>K</kbd>　逆時針轉：<kbd>J</kbd><br>
-      共通：<kbd>Space</kbd> 硬降　<kbd>C</kbd> / <kbd>Shift</kbd> Hold　
-      <kbd>P</kbd> 暫停　<kbd>R</kbd> 重開。手機可用畫面下方觸控按鈕。Next 預覽在你的棋盤右邊，Hold 在 Next 下方。<br>
-      <b>規則</b>　7-bag 隨機、SRS 旋轉（含 wall kick）、ghost 預覽、Hold 每顆限用一次、Next 預覽 3 顆。
+      共通：<kbd>Space</kbd> 硬降　<kbd>P</kbd> 暫停　<kbd>R</kbd> 重開。手機可用畫面下方觸控按鈕，旋轉在最右邊。<br>
+      <b>規則</b>　7-bag 隨機、SRS 旋轉（含 wall kick）、ghost 預覽、Next 預覽 3 顆。
       攻擊累計顯示在棋盤下方：消 1 行記 1、湊滿 2 送 1 行垃圾（一次消 4 行記 6、送 3 行垃圾）。垃圾行在對方鎖定方塊後從底部升起。
     </div>
   </section>
@@ -283,11 +282,10 @@
             <canvas id="playerBoard" width="300" height="600" role="img" aria-label="你的棋盤"></canvas>
             <div class="pending-tag" id="pPending"></div>
           </div>
-          <div class="rail" aria-label="準備下落的方塊與 Hold">
+          <div class="rail" aria-label="準備下落的方塊">
             <div class="mini-box"><div class="lab">NEXT</div><canvas id="pNext0" width="52" height="34"></canvas></div>
             <div class="mini-box"><canvas id="pNext1" width="52" height="34"></canvas></div>
             <div class="mini-box"><canvas id="pNext2" width="52" height="34"></canvas></div>
-            <div class="mini-box hold-box" id="holdBox"><div class="lab">HOLD</div><canvas id="holdCanvas" width="52" height="34"></canvas></div>
           </div>
         </div>
         <div class="side-stats">
@@ -341,14 +339,13 @@
     <div class="touch" id="touchControls">
       <button type="button" data-act="left" aria-label="左移">←<span class="tlab">左移</span></button>
       <button type="button" data-act="right" aria-label="右移">→<span class="tlab">右移</span></button>
-      <button type="button" data-act="rotate" aria-label="旋轉">↻<span class="tlab">旋轉</span></button>
       <button type="button" data-act="down" aria-label="軟降">↓<span class="tlab">軟降</span></button>
       <button type="button" data-act="drop" aria-label="硬降">⤓<span class="tlab">硬降</span></button>
-      <button type="button" data-act="hold" aria-label="Hold">⇄<span class="tlab">Hold</span></button>
+      <button type="button" data-act="rotate" aria-label="旋轉">↻<span class="tlab">旋轉</span></button>
     </div>
     <p class="key-hint"><kbd>A</kbd><kbd>D</kbd> / <kbd>←</kbd><kbd>→</kbd> 移動　
       <kbd>S</kbd> / <kbd>↓</kbd> 軟降　<kbd>W</kbd> / <kbd>K</kbd> / <kbd>↑</kbd> 順轉　
-      <kbd>J</kbd> 逆轉　<kbd>Space</kbd> 硬降　<kbd>C</kbd> Hold</p>
+      <kbd>J</kbd> 逆轉　<kbd>Space</kbd> 硬降</p>
   </section>
 </div>
 
@@ -1094,8 +1091,8 @@ function render(){
   if(!G||$("gameScreen").classList.contains("hidden")) return;
   drawBoard($("playerBoard"),G.player,true);
   drawBoard($("foeBoard"),G.foe,false);
-  drawMini($("holdCanvas"),G.player.hold,!G.player.canHold);
-  $("holdBox").classList.toggle("used",!G.player.canHold);
+  if($("holdCanvas")) drawMini($("holdCanvas"),G.player.hold,!G.player.canHold);
+  if($("holdBox")) $("holdBox").classList.toggle("used",!G.player.canHold);
   for(var i=0;i<3;i++){
     drawMini($("pNext"+i),G.player.queue[i],false);
     drawMini($("fNext"+i),G.foe.queue[i],false);
