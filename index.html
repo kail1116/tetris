@@ -305,7 +305,7 @@
         <div class="side-stats">
           <span>消行 <b id="pLines">0</b></span>
           <span>送出垃圾 <b id="pSent">0</b> 行</span>
-          <span class="acc">攻擊累計 <span class="pip" id="pPip0"></span><span class="pip" id="pPip1"></span> <b id="pAcc">0/2</b></span>
+          <span class="acc">攻擊累計 <span class="pip" id="pPip0"></span><span class="pip" id="pPip1"></span> <b id="pAcc">0/3</b></span>
         </div>
       </div>
 
@@ -345,7 +345,7 @@
         <div class="side-stats">
           <span>消行 <b id="fLines">0</b></span>
           <span>送出垃圾 <b id="fSent">0</b> 行</span>
-          <span class="acc">攻擊累計 <span class="pip" id="fPip0"></span><span class="pip" id="fPip1"></span> <b id="fAcc">0/2</b></span>
+          <span class="acc">攻擊累計 <span class="pip" id="fPip0"></span><span class="pip" id="fPip1"></span> <b id="fAcc">0/3</b></span>
         </div>
       </div>
     </div>
@@ -787,9 +787,10 @@ function lockPiece(side){
     side.flashes.push({rows:fullRows,t0:performance.now()});
     floatText(side,"消行 ×"+cleared,"clear");
     sfx(cleared>=4?"tetris":"clear");
-    /* TETRIS 加成：一次消 4 行記 6 點攻擊（送 3 行垃圾），其餘照 2 行送 1 累計 */
-    var eff=cleared>=4?cleared+2:cleared;
-    var res=attackFromAcc(side.acc,eff);
+    /* 累計消 3 行送 1 排垃圾；一次消 4 行送 2 排垃圾 */
+    var res;
+    if(cleared>=4){ res={send:2,acc:side.acc}; }
+    else { var totAcc=side.acc+cleared; res={send:Math.floor(totAcc/3),acc:totAcc%3}; }
     side.acc=res.acc;
     if(res.send>0){
       var target=foeOf(side);
@@ -1165,9 +1166,9 @@ function syncHud(){
   $("pScore").textContent=G.player.score; $("fScore").textContent=G.foe.score;
   $("pLines").textContent=G.player.lines; $("fLines").textContent=G.foe.lines;
   $("pSent").textContent=G.player.sent;   $("fSent").textContent=G.foe.sent;
-  $("pAcc").textContent=G.player.acc+"/2"; $("fAcc").textContent=G.foe.acc+"/2";
-  $("pPip0").className="pip"+(G.player.acc>=1?" on":""); $("pPip1").className="pip";
-  $("fPip0").className="pip"+(G.foe.acc>=1?" on":"");    $("fPip1").className="pip";
+  $("pAcc").textContent=G.player.acc+"/3"; $("fAcc").textContent=G.foe.acc+"/3";
+  $("pPip0").className="pip"+(G.player.acc>=1?" on":""); $("pPip1").className="pip"+(G.player.acc>=2?" on":"");
+  $("fPip0").className="pip"+(G.foe.acc>=1?" on":"");    $("fPip1").className="pip"+(G.foe.acc>=2?" on":"");
   var pp=$("pPending"), fp=$("fPending");
   pp.textContent="垃圾行 +"+G.player.pending+" 即將升起";
   pp.className="pending-tag"+(G.player.pending>0?" on":"");
