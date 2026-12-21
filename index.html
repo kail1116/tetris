@@ -842,12 +842,14 @@ function fmtTime(ms){
 }
 
 /* ================= expression / speech ================= */
-function stageForHeight(h){
+function stageForHeight(h,ch){
+  if(ch&&ch.diff==="無盡")return h>=16?3:h>=10?2:h>=6?1:0;
   if(h>=17)return 4; if(h>=14)return 3; if(h>=10)return 2; if(h>=6)return 1; return 0;
 }
 function setStage(stage){
   G.stage=stage;
   if(stage<5&&stage>G.maxStage)G.maxStage=stage;
+  if(G.ch&&G.ch.diff==="無盡")G.selfClearAt=stage===3?G.elapsed:null;
   var port=$("foePortrait");
   port.className="portrait"+(stage>0?" st"+stage:"")+(stage===4?" critical":"");
   cgVideo(port,G.ch.id,stage);
@@ -863,7 +865,7 @@ function updateExpression(force){
   $("foeHeight").textContent=h;
   var fill=$("pfill");
   fill.style.width=Math.min(100,h/20*100)+"%";
-  var stage=stageForHeight(h);
+  var stage=stageForHeight(h,G.ch);
   fill.style.background=STAGE_COLORS[stage];
   $("foeWrap").classList.toggle("danger",h>=17);
   if(G.state==="over") return;
@@ -1018,6 +1020,13 @@ function loop(ts){
   if(!G) return;
   if(G.state==="playing"){
     G.elapsed+=dt;
+    /* endless: at injured stage, clear bottom 2 rows of her own stack every 9s */
+    if(G.ch.diff==="無盡"&&G.stage===3&&G.elapsed-(G.selfClearAt||0)>=9000){
+      G.selfClearAt=G.elapsed;
+      var mkE=function(){var r=[];for(var zx=0;zx<COLS;zx++)r.push(0);return r;};
+      var gg=G.foe.grid; gg.splice(H-2,2); gg.unshift(mkE(),mkE());
+      updateExpression(true);
+    }
     /* DAS / ARR */
     if(activeDir!==0){
       dasTimer+=dt;
